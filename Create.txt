@@ -1,0 +1,80 @@
+CREATE TABLE Owner (
+    OwnerID INT PRIMARY KEY,
+    Name VARCHAR(100) NOT NULL,
+    PhoneNumber VARCHAR(15) NOT NULL,
+    DateOfBirth DATE CHECK (DateOfBirth <= CURRENT_DATE)
+);
+
+
+CREATE TABLE Restaurant (
+    RestaurantID INT PRIMARY KEY,
+    Name VARCHAR(100) NOT NULL,
+    PhoneNumber VARCHAR(15) NOT NULL,
+    OwnerID INT NOT NULL,
+    RestaurantAddress VARCHAR(150) NOT NULL,
+    FOREIGN KEY (OwnerID) REFERENCES Owner(OwnerID)
+);
+
+CREATE TABLE Supervisor (
+    SupervisorID INT PRIMARY KEY,
+    Name VARCHAR(100) NOT NULL,
+    PhoneNumber VARCHAR(15) NOT NULL,
+    DateOfBirth DATE CHECK (DateOfBirth <= CURRENT_DATE)
+);
+
+CREATE TABLE Employee (
+    EmployeeID INT PRIMARY KEY,
+    Name VARCHAR(100) NOT NULL,
+    PhoneNumber VARCHAR(15) NOT NULL,
+    DateOfBirth DATE CHECK (DateOfBirth <= CURRENT_DATE),
+    Position VARCHAR(50) NOT NULL,
+    SupervisorID INT,
+    HoursWorked FLOAT CHECK (HoursWorked >= 0),
+    FOREIGN KEY (SupervisorID) REFERENCES Supervisor(SupervisorID)
+);
+
+CREATE TABLE Customer (
+    CustomerID INT PRIMARY KEY,
+    Name VARCHAR(100) NOT NULL,
+    PhoneNumber VARCHAR(15) NOT NULL
+);
+
+CREATE TABLE TableInfo (
+    TableID INT PRIMARY KEY,
+    SeatingCapacity INT CHECK (SeatingCapacity > 0),
+    Location VARCHAR(15) NOT NULL,
+    AvailabilityStatus VARCHAR(20) DEFAULT 'Available'
+);
+
+CREATE TABLE Reservation (
+    ReservationID INT PRIMARY KEY,
+    CustomerID INT NOT NULL,
+    ReservationDate DATE NOT NULL CHECK (ReservationDate >= CURRENT_DATE),
+    TimeSlot TIME NOT NULL,
+    TableID INT NOT NULL,
+    FOREIGN KEY (CustomerID) REFERENCES Customer(CustomerID),
+    FOREIGN KEY (TableID) REFERENCES TableInfo(TableID)
+);
+
+CREATE TABLE Orders (
+    OrderID INT PRIMARY KEY,
+    CustomerID INT NOT NULL,
+    OrderDate DATE DEFAULT CURRENT_DATE,
+    Payment VARCHAR(20) DEFAULT 'Pending',
+    FOREIGN KEY (CustomerID) REFERENCES Customer(CustomerID)
+);
+
+CREATE TABLE Supplier (
+    SupplierID INT PRIMARY KEY,
+    SupplierName VARCHAR(100) NOT NULL,
+    ContactInfo VARCHAR(100) NOT NULL,
+    Product VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE Inventory (
+    ItemID INT PRIMARY KEY,
+    ItemName VARCHAR(50) NOT NULL,
+    Quantity INT CHECK (Quantity >= 0),
+    SupplierID INT NOT NULL,
+    FOREIGN KEY (SupplierID) REFERENCES Supplier(SupplierID)
+);

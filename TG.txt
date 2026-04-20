@@ -1,0 +1,81 @@
+CREATE or REPLACE FUNCTION reserve_table() RETURNS TRIGGER AS $$
+BEGIN
+	IF EXISTS (
+		SELECT 1
+		FROM TableInfo
+		WHERE TableID = NEW.TableID
+		AND AvailabilityStatus = 'Available'
+	) THEN
+		UPDATE TableInfo
+		SET AvailabilityStatus = 'Reserved'
+		WHERE TableID = NEW.TableID;
+		RETURN NEW;
+	ELSE
+		RAISE EXCEPTION 'Table % is already reserved!', NEW.TableID;
+	END IF;
+END;
+$$ LANGUAGE PLPGSQL;
+
+CREATE TRIGGER reservation_made
+BEFORE INSERT ON Reservation
+FOR EACH ROW
+EXECUTE FUNCTION reserve_table();
+
+CREATE OR REPLACE FUNCTION open_table() RETURNS TRIGGER AS $$
+BEGIN
+	UPDATE TableInfo
+	Set AvailabilityStatus = 'Available'
+	WHERE TableID = OLD.TableID;
+	RETURN OLD;
+END;
+$$ LANGUAGE PLPGSQL;
+
+CREATE TRIGGER reservation_deleted
+AFTER DELETE ON Reservation
+FOR EACH ROW
+EXECUTE FUNCTION open_table();
+
+CREATE OR REPLACE FUNCTION update_table_reservation() RETURNS TRIGGER AS $$
+BEGIN
+	RAISE NOTICE 'Old Table: %, New Table: %', OLD.TableID, NEW.TableID;
+	IF NEW.TableID <> OLD.TableID THEN
+		IF EXISTS (
+			SELECT 1 FROM TableInfo
+			WHERE TableID = NEW.TableID AND AvailabilityStatus = 'Available'
+		) THEN
+			UPDATE TableInfo
+			SET AvailabilityStatus = 'Available'
+			WHERE TableID = OLD.TableID;
+
+			UPDATE TableInfo
+			SET AvailabilityStatus = 'Reserved'
+			WHERE TableID = NEW.TableID;
+		ELSE
+			RAISE EXCEPTION 'Table % is already reserved!', NEW.TableID;
+		END IF;
+	END IF;
+	RETURN NEW;
+END;
+$$ LANGUAGE PLPGSQL;
+
+CREATE TRIGGER reservation_update
+BEFORE UPDATE ON Reservation
+FOR EACH ROW
+EXECUTE FUNCTION update_table_reservation();
+
+CREATE OR REPLACE FUNCTION prevent_supervisor_delete() RETURNS TRIGGER AS $$
+BEGIN
+	IF Exists (
+		SELECT 1 FROM Employee
+		WHERE SupervisorID = OLD.SupervisorID
+	) THEN
+		RAISE EXCEPTION 'Cannot delete Supervisor %: they are supervising one or more employees.', OLD.SupervisorID;
+	END IF;
+	RETURN OLD;
+END;
+$$ LANGUAGE PLPGSQL;
+
+CREATE TRIGGER active_supervisor_deletion
+BEFORE DELETE ON Supervisor
+FOR EACH ROW
+EXECUTE FUNCTION prevent_supervisor_delete();

@@ -1,0 +1,163 @@
+-- 1: Procedure to update employee hours and check for overtime (conditional, parameters)
+CREATE OR REPLACE PROCEDURE update_employee_hours(
+    p_employee_id INT,
+    p_hours_to_add FLOAT,
+    OUT p_message VARCHAR(100)
+)
+AS $$
+DECLARE
+    current_hours FLOAT;
+    new_hours FLOAT;
+BEGIN
+    -- Get current hours worked if the employee exists
+    SELECT HoursWorked INTO current_hours 
+    FROM Employee 
+    WHERE EmployeeID = p_employee_id;
+    
+    IF NOT FOUND THEN
+        p_message := 'Employee not found';
+        RETURN;
+    END IF;
+    
+    -- Calculate new hours
+    new_hours := current_hours + p_hours_to_add;
+    
+    -- Update hours
+    UPDATE Employee 
+    SET HoursWorked = new_hours 
+    WHERE EmployeeID = p_employee_id;
+    
+    -- Check for overtime (conditional statement)
+    IF new_hours > 40 THEN
+        p_message := 'Hours updated to ' || new_hours || ' - OVERTIME';
+    ELSE
+        p_message := 'Hours updated to ' || new_hours;
+    END IF;
+END;
+$$ LANGUAGE plpgsql;
+
+-- 2: Function to check inventory stock level and determine if restocking is needed (data retrieval, conditional, data processing, accepts/return parameters)
+CREATE OR REPLACE FUNCTION check_inventory_status(
+    p_item_id INT,
+    p_reorder_threshold INT DEFAULT 10 -- allows us to adjust threshold for every item
+)
+RETURNS TEXT
+AS $$
+DECLARE
+    current_quantity INT;
+    item_name VARCHAR(50);
+    reorder_status TEXT;
+BEGIN
+    -- Validate threshold is not negative
+    IF p_reorder_threshold < 0 THEN
+        RETURN 'Error: Threshold cannot be negative';
+    END IF;
+    
+    -- Get current quantity and item name
+    SELECT i.Quantity, i.ItemName INTO current_quantity, item_name
+    FROM Inventory i
+    WHERE i.ItemID = p_item_id;
+    
+    IF NOT FOUND THEN
+        RETURN 'Error: Item ID ' || p_item_id || ' not found in inventory';
+    END IF;
+    
+    -- Determine reorder status
+    IF current_quantity = 0 THEN
+        reorder_status := 'OUT OF STOCK';
+    ELSIF current_quantity <= p_reorder_threshold THEN
+        reorder_status := 'LOW STOCK (Reorder needed)';
+    ELSE
+        reorder_status := 'In Stock (Adequate)';
+    END IF;
+    
+    RETURN 'Item: ' || item_name || ' | Current Qty: ' || current_quantity || 
+           ' | Threshold: ' || p_reorder_threshold || 
+           ' | Status: ' || reorder_status;
+END;
+$$ LANGUAGE plpgsql;
+
+-- 3: Procedure to update table availability status (data update, parameters)
+CREATE OR REPLACE PROCEDURE update_table_status(
+    p_table_id INT,
+    p_new_status VARCHAR(20),
+    OUT p_success BOOLEAN
+)
+AS $$
+BEGIN
+    -- Check for valid status
+    IF p_new_status NOT IN ('Available', 'Reserved', 'Occupied', 'Maintenance') THEN
+        p_success := FALSE;
+        RETURN;
+    END IF;
+    
+    -- Update status
+    UPDATE TableInfo
+    SET AvailabilityStatus = p_new_status
+    WHERE TableID = p_table_id;
+    
+    -- Checks if update worked
+    IF FOUND THEN
+        p_success := TRUE;
+    ELSE
+        p_success := FALSE;
+    END IF;
+END;
+$$ LANGUAGE plpgsql;
+
+-- 4: Function to calculate employee bonus with overtime consideration
+CREATE OR REPLACE FUNCTION calculate_employee_bonus(
+    p_employee_id INT,
+    p_bonus_rate DECIMAL(5,2),
+    p_overtime_multiplier DECIMAL(3,2) DEFAULT 1.5
+) 
+RETURNS DECIMAL(10,2)
+AS $$
+DECLARE
+    v_position VARCHAR(50);
+    v_hours_worked FLOAT;
+    v_base_hours FLOAT;
+    v_overtime_hours FLOAT;
+    v_base_bonus DECIMAL(10,2);
+    v_overtime_bonus DECIMAL(10,2);
+    v_final_bonus DECIMAL(10,2);
+BEGIN
+    -- Get employee position and hours worked (data retrieval)
+    SELECT Position, HoursWorked INTO v_position, v_hours_worked
+    FROM Employee
+    WHERE EmployeeID = p_employee_id;
+    
+    IF NOT FOUND THEN
+        RETURN 0.00; -- Return 0 if employee not found
+    END IF;
+    
+    -- Calculate regular and overtime hours (conditional)
+    IF v_hours_worked > 40 THEN
+        v_base_hours := 40;
+        v_overtime_hours := v_hours_worked - 40;
+    ELSE
+        v_base_hours := v_hours_worked;
+        v_overtime_hours := 0;
+    END IF;
+    
+    -- Calculate base and overtime bonuses (data processing)
+    v_base_bonus := p_bonus_rate * v_base_hours;
+    v_overtime_bonus := p_bonus_rate * p_overtime_multiplier * v_overtime_hours;
+    
+    -- Apply position-based multiplier (conditional)
+    IF v_position = 'Manager' THEN
+        v_final_bonus := (v_base_bonus + v_overtime_bonus) * 1.5;
+    ELSIF v_position = 'Supervisor' THEN
+        v_final_bonus := (v_base_bonus + v_overtime_bonus) * 1.25;
+    ELSE
+        v_final_bonus := v_base_bonus + v_overtime_bonus;
+    END IF;
+    
+    -- Ensure bonus isn't negative
+    IF v_final_bonus < 0 THEN
+        v_final_bonus := 0.00;
+    END IF;
+    
+    RETURN ROUND(v_final_bonus, 2); -- Returns calculated bonus
+END;
+$$ LANGUAGE plpgsql;

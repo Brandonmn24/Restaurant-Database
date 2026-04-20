@@ -1,0 +1,201 @@
+-- Query 1:
+-- Purpose: Get the total hours worked by employees under each supervisor.
+
+SELECT S.Name AS SupervisorName, SUM(E.HoursWorked) AS TotalHoursWorked
+FROM Employee E
+JOIN Supervisor S ON E.SupervisorID = S.SupervisorID
+GROUP BY S.Name;
+
+-- Query 2:
+-- Purpose: Count how many reservations each customer has made.
+
+SELECT C.CustomerID, C.Name, COUNT(*) AS ReservationCount
+FROM Customer C
+JOIN Reservation R ON C.CustomerID = R.CustomerID
+GROUP BY C.CustomerID, C.Name;
+
+-- Query 3:
+-- Purpose: Identify busiest hours to optimize staff scheduling
+-- Find hours with highest customers in reservations and seatings
+
+SELECT 
+    EXTRACT(HOUR FROM R.TimeSlot) AS HourOfDay,
+    COUNT(*) AS TotalReservations,
+    AVG(T.SeatingCapacity) AS AvgPartySize,
+    -- Adjust how many employees to schedule based on expected customers during busy hours
+    'Staff Recommendation: ' || 
+    CASE 
+        WHEN COUNT(*) > 30 THEN 'Add 2 servers'
+        WHEN COUNT(*) > 15 THEN 'Add 1 server' 
+        ELSE 'Base staff' 
+    END AS StaffingAction
+FROM Reservation R -- Join w/ table to get seating capacity 
+JOIN TableInfo T ON R.TableID = T.TableID
+GROUP BY EXTRACT(HOUR FROM R.TimeSlot) -- Analyze results by hour/time slots
+ORDER BY TotalReservations DESC; -- Show busiest to slowest hours
+
+-- Query 4:
+-- Purpose: List inventory items that are below the restaurant's average stock level to learn which items to restock soon
+
+SELECT I.ItemID, I.ItemName, I.Quantity, S.SupplierName
+FROM Inventory I
+JOIN Supplier S ON I.SupplierID = S.SupplierID
+WHERE I.Quantity < (
+    SELECT AVG(Quantity) FROM Inventory
+)
+ORDER BY I.Quantity;
+
+-- Query 5:
+-- Purpose: Find underutilized tables that have never been reserved to look for optimizing the space/resources these tables take up
+
+SELECT 
+    T.TableID,
+    T.SeatingCapacity,
+    T.Location
+FROM TableInfo T
+WHERE T.TableID NOT IN (
+    SELECT DISTINCT TableID FROM Reservation
+)
+ORDER BY T.SeatingCapacity DESC;
+
+-- Query 6:
+-- Purpose: Identify top 10 ordering customers in the last 30 days for loyalty rewards & see their contribution to revenue
+-- Get customer info + orders
+
+SELECT 
+    c.CustomerID,
+    c.Name,
+    c.PhoneNumber,
+    COUNT(o.OrderID) AS OrderCount,
+    -- Subquery to calculate their percentage of total recent orders to see how much contribution they have to our revenue
+    ROUND(COUNT(o.OrderID) * 100.0 / (
+        SELECT COUNT(*) 
+        FROM Orders 
+        WHERE OrderDate >= CURRENT_DATE - INTERVAL '30 days'
+    ), 2) AS PercentageOfTotalOrders
+FROM 
+    Customer c
+JOIN -- Link customers to their orders
+    Orders o ON c.CustomerID = o.CustomerID
+WHERE 
+    o.OrderDate >= CURRENT_DATE - INTERVAL '30 days'
+    AND o.Payment = 'Completed'  -- Only count completed orders within last 30 days
+GROUP BY 
+    c.CustomerID, c.Name, c.PhoneNumber -- Show each customer once
+HAVING 
+    COUNT(o.OrderID) > 1  -- Only show customers with multiple orders
+ORDER BY 
+    OrderCount DESC
+LIMIT 10;  -- Show top 10 customers
+
+-- Query 7:
+-- Purpose: List Reservation Details with Customer and Table Information
+-- This query joins the Reservation, Customer, and TableInfo tables using the foreign keys in Reservation (CustomerID and TableID).
+
+SELECT 
+    r.ReservationID,
+    c.Name AS CustomerName,
+    t.Location AS TableLocation,
+    r.ReservationDate,
+    r.TimeSlot
+FROM Reservation r
+JOIN Customer c 
+    ON r.CustomerID = c.CustomerID
+JOIN TableInfo t 
+    ON r.TableID = t.TableID;
+
+-- Query 8:
+-- Purpose: Retrieve Order and Reservation Information for Customers
+-- We combine four tables—Orders, Customer, Reservation, and TableInfo—by joining Orders and Reservation on the CustomerID (common to both) and linking Reservation to TableInfo via TableID.
+
+SELECT 
+    o.OrderID,
+    c.Name AS CustomerName,
+    o.OrderDate,
+    r.ReservationID,
+    r.ReservationDate,
+    t.Location AS TableLocation
+FROM Orders o
+JOIN Customer c 
+    ON o.CustomerID = c.CustomerID
+JOIN Reservation r 
+    ON c.CustomerID = r.CustomerID
+JOIN TableInfo t 
+    ON r.TableID = t.TableID;
+
+-- Query 9:
+-- Purpose:  Find Employees Under the Same Supervisor
+-- This query uses the Employee and Supervisor tables along with a self-join on Employee to list each employee’s supervisor along with other employees reporting to the same supervisor.
+
+SELECT 
+    e1.Name AS EmployeeName,
+    s.Name AS SupervisorName,
+    e2.Name AS ColleagueName
+FROM Employee e1
+JOIN Supervisor s 
+    ON e1.SupervisorID = s.SupervisorID
+JOIN Employee e2 
+    ON e1.SupervisorID = e2.SupervisorID 
+    AND e1.EmployeeID <> e2.EmployeeID;
+
+-- Query 10:
+-- Purpose: List Restaurant Details with Owner and Table Information
+-- Assuming that each restaurant has a corresponding table entry (by matching RestaurantID with TableInfo.TableID), this query joins Restaurant, Owner, and TableInfo.
+
+SELECT 
+    c.CustomerID,
+    c.Name AS CustomerName,
+    o.OrderID,
+    o.OrderDate,
+    r.ReservationID,
+    r.ReservationDate,
+    t.Location AS TableLocation
+FROM Customer c
+LEFT JOIN Orders o 
+    ON c.CustomerID = o.CustomerID
+LEFT JOIN Reservation r 
+    ON c.CustomerID = r.CustomerID
+LEFT JOIN TableInfo t 
+    ON r.TableID = t.TableID;
+
+-- Query 11:
+-- Purpose: Find customers with more orders than the average customer.
+
+SELECT 
+    c.CustomerID,
+    c.Name,
+    COUNT(o.OrderID) AS TotalOrders
+FROM 
+    Customer c
+JOIN 
+    Orders o ON c.CustomerID = o.CustomerID
+GROUP BY 
+    c.CustomerID, c.Name
+HAVING 
+    COUNT(o.OrderID) > (
+        SELECT AVG(OrderCount)
+        FROM (
+            SELECT COUNT(*) AS OrderCount
+            FROM Orders
+            GROUP BY CustomerID
+        ) AS AvgOrders
+    );
+
+-- Query 12:
+-- Purpose: Show all customers who made a reservation and the list of low-stock items available on their reservation day.
+
+SELECT 
+    c.Name AS CustomerName,
+    r.ReservationDate,
+    i.ItemName,
+    i.Quantity
+FROM 
+    Customer c
+JOIN 
+    Reservation r ON c.CustomerID = r.CustomerID
+JOIN 
+    Inventory i ON i.Quantity < (
+        SELECT AVG(Quantity) FROM Inventory
+    )
+ORDER BY 
+    r.ReservationDate, c.Name;

@@ -1,0 +1,139 @@
+-- Populating the Owner table
+INSERT INTO Owner (OwnerID, Name, PhoneNumber, DateOfBirth)
+VALUES 
+(1, 'Alice Johnson', '1111111111', '1980-03-12'),
+(2, 'Bob Smith', '1111111112', '1975-05-25'),
+(3, 'Carol Lee', '1111111113', '1990-01-15'),
+(4, 'David Brown', '1111111114', '1982-06-20'),
+(5, 'Eve Davis', '1111111115', '1995-09-12'),
+(6, 'Frank Wilson', '1111111116', '1987-11-03'),
+(7, 'Grace Taylor', '1111111117', '1978-12-15'),
+(8, 'Hank Moore', '1111111118', '1983-07-01'),
+(9, 'Ivy White', '1111111119', '1992-04-22'),
+(10, 'Jack Green', '1111111110', '1985-08-18');
+
+-- Populating the Restaurant table
+INSERT INTO Restaurant (RestaurantID, Name, PhoneNumber, OwnerID, RestaurantAddress)
+VALUES 
+(1, 'The Gourmet Spot', '5671234567', 1, '123 Food St'),
+(2, 'Burger Haven', '6782345678', 2, '456 Eat Ave'),
+(3, 'Pizza Palace', '7893456789', 3, '789 Slice Rd'),
+(4, 'Nobu Miami', '8904567890', 4, '101 Roll Blvd'),
+(5, 'Taco Town', '9015678901', 5, '202 Fiesta Ln'),
+(6, 'Steakhouse Supreme', '0126789012', 6, '303 Grill Ct'),
+(7, 'Veggie Delight', '1237890123', 7, '404 Green Pl'),
+(8, 'Seafood Paradise', '2348901234', 8, '505 Ocean Pkwy'),
+(9, 'Breakfast Bistro', '3459012345', 9, '606 Morning Dr'),
+(10, 'Dessert Dreams', '4560123456', 10, '707 Sweet Way');
+
+-- Populating the Supervisor table
+INSERT INTO Supervisor (SupervisorID, Name, PhoneNumber, DateOfBirth)
+VALUES 
+(1, 'John Walters', '9876543210', '1980-02-15'),
+(2, 'Linda Carter', '8765432198', '1985-07-25'),
+(3, 'Robert Hughes', '7654321987', '1979-11-05'),
+(4, 'Patricia King', '6543219876', '1988-04-18'),
+(5, 'Michael Barnes', '5432198765', '1983-09-12'),
+(6, 'Sarah Adams', '4321987654', '1990-03-22'),
+(7, 'Chris Johnson', '3219876543', '1975-12-01'),
+(8, 'Nancy Bailey', '2109875432', '1981-06-09'),
+(9, 'Edward Wilson', '1098764321', '1984-08-17'),
+(10, 'Emily Foster', '9087654321', '1992-02-28');
+
+-- Populating the Employee table
+INSERT INTO Employee (EmployeeID, Name, PhoneNumber, DateOfBirth, Position, SupervisorID, HoursWorked)
+VALUES 
+(1, 'Ryan Parker', '1230984567', '1995-05-20', 'Server', 1, 30.5),
+(2, 'Emma Reed', '2341095678', '1998-08-15', 'Cook', 2, 40.0),
+(3, 'David Clarke', '3452106789', '1992-12-05', 'Manager', 3, 50.0),
+(4, 'Sophia Evans', '4563217890', '1996-03-10', 'Barista', 4, 25.0),
+(5, 'Liam Collins', '5674328901', '1993-09-23', 'Dishwasher', 5, 35.5),
+(6, 'Mia Turner', '6785439012', '2000-11-30', 'Server', 6, 20.0),
+(7, 'James Bell', '7896540123', '1991-01-14', 'Manager', 7, 45.0),
+(8, 'Olivia Scott', '8907651234', '1994-07-18', 'Cashier', 8, 28.0),
+(9, 'Ethan Cook', '9018762345', '1997-10-09', 'Busboy', 9, 22.0),
+(10, 'Charlotte Brooks', '0129873456', '1999-04-01', 'Bartender', 10, 38.0);
+
+-- Populating the Customer table
+INSERT INTO Customer (CustomerID, Name, PhoneNumber)
+VALUES 
+(1, 'Tom Mitchell', '3216549870'),
+(2, 'Hannah Howard', '4327650981'),
+(3, 'Evan Sanders', '5438761092'),
+(4, 'Lily Cooper', '6549872103'),
+(5, 'Oliver Wright', '7650983214'),
+(6, 'Sophia Ward', '8761094325'),
+(7, 'Ben Murphy', '9872105436'),
+(8, 'Ava Jenkins', '0983216547'),
+(9, 'Isabella Butler', '1094327658'),
+(10, 'Lucas Perry', '2105438769');
+
+-- Populating the TableInfo table
+INSERT INTO TableInfo (TableID, SeatingCapacity, Location, AvailabilityStatus)
+VALUES 
+(1, 4, 'Patio', 'Available'),
+(2, 6, 'Main Floor', 'Reserved'),
+(3, 2, 'Balcony', 'Available'),
+(4, 8, 'VIP Lounge', 'Occupied'),
+(5, 4, 'Outdoor', 'Available'),
+(6, 10, 'Main Floor', 'Reserved'),
+(7, 6, 'Bar Area', 'Occupied'),
+(8, 2, 'Corner', 'Available'),
+(9, 4, 'Patio', 'Available'),
+(10, 6, 'Balcony', 'Reserved');
+
+-- Populating the Reservation table
+INSERT INTO Reservation (ReservationID, CustomerID, ReservationDate, TimeSlot, TableID)
+VALUES 
+(1, 1, '2025-06-01', '19:00:00', 2),
+(2, 3, '2025-06-02', '20:00:00', 6),
+(3, 5, '2025-06-03', '18:30:00', 10),
+(4, 2, '2025-06-04', '19:30:00', 4),
+(5, 7, '2025-06-05', '17:00:00', 1),
+(6, 8, '2025-06-06', '21:00:00', 9),
+(7, 4, '2025-06-07', '19:00:00', 3),
+(8, 10, '2025-06-08', '18:00:00', 8),
+(9, 6, '2025-06-09', '20:30:00', 5),
+(10, 9, '2025-06-10', '19:15:00', 7);
+
+-- Populating the Orders table
+INSERT INTO Orders (OrderID, CustomerID, OrderDate, Payment)
+VALUES 
+(1, 1, '2025-03-10', 'Completed'),
+(2, 2, '2025-03-11', 'Pending'),
+(3, 3, '2025-03-12', 'Completed'),
+(4, 4, '2025-03-13', 'Pending'),
+(5, 5, '2025-03-14', 'Completed'),
+(6, 6, '2025-03-15', 'Pending'),
+(7, 7, '2025-03-16', 'Completed'),
+(8, 8, '2025-03-17', 'Pending'),
+(9, 9, '2025-03-18', 'Completed'),
+(10, 10, '2025-03-19', 'Pending');
+
+-- Populating the Supplier table
+INSERT INTO Supplier (SupplierID, SupplierName, ContactInfo, Product)
+VALUES 
+(1, 'Fresh Farms', 'freshfarms@example.com', 'Vegetables'),
+(2, 'Ocean Harvest', 'oceanharvest@example.com', 'Seafood'),
+(3, 'Daily Dairy', 'dailydairy@example.com', 'Dairy Products'),
+(4, 'Grain House', 'grainhouse@example.com', 'Grains'),
+(5, 'Prime Cuts', 'primecuts@example.com', 'Meat'),
+(6, 'Bake Time', 'baketime@example.com', 'Bakery Items'),
+(7, 'Spice World', 'spiceworld@example.com', 'Spices'),
+(8, 'Beverage Co.', 'beverageco@example.com', 'Beverages'),
+(9, 'Sweet Treats', 'sweettreats@example.com', 'Desserts'),
+(10, 'Green Supply', 'greensupply@example.com', 'Organic Produce');
+
+-- Populating the Inventory table
+INSERT INTO Inventory (ItemID, ItemName, Quantity, SupplierID)
+VALUES 
+(1, 'Lettuce', 50, 1),
+(2, 'Salmon', 20, 2),
+(3, 'Milk', 30, 3),
+(4, 'Rice', 100, 4),
+(5, 'Chicken Breast', 40, 5),
+(6, 'Bread', 25, 6),
+(7, 'Cinnamon', 15, 7),
+(8, 'Orange Juice', 50, 8),
+(9, 'Chocolate Cake', 10, 9),
+(10, 'Spinach', 60, 10);

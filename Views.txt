@@ -1,0 +1,64 @@
+﻿CREATE VIEW supervisor_total_hours_view AS
+SELECT 
+    S.SupervisorID,
+    S.Name AS SupervisorName,
+    SUM(E.HoursWorked) AS TotalHoursWorked
+FROM 
+    Employee E
+JOIN 
+    Supervisor S ON E.SupervisorID = S.SupervisorID
+GROUP BY 
+    S.SupervisorID, S.Name;
+
+
+CREATE VIEW low_stock_inventory_view AS
+SELECT 
+    I.ItemID,
+    I.ItemName,
+    I.Quantity,
+    S.SupplierName
+FROM 
+    Inventory I
+JOIN 
+    Supplier S ON I.SupplierID = S.SupplierID
+WHERE 
+    I.Quantity < (
+        SELECT AVG(Quantity) FROM Inventory
+    );
+
+
+CREATE VIEW above_average_customers_view AS
+SELECT 
+    c.CustomerID,
+    c.Name,
+    COUNT(o.OrderID) AS TotalOrders
+FROM 
+    Customer c
+JOIN 
+    Orders o ON c.CustomerID = o.CustomerID
+GROUP BY 
+    c.CustomerID, c.Name
+HAVING 
+    COUNT(o.OrderID) > (
+        SELECT AVG(order_count)
+        FROM (
+            SELECT COUNT(*) AS order_count
+            FROM Orders
+            GROUP BY CustomerID
+        ) AS sub
+    );
+
+-- UPDATE TABLE --
+CREATE VIEW customer_contact_view AS
+SELECT 
+    CustomerID,
+    Name,
+    PhoneNumber
+FROM 
+    Customer;
+
+
+-- TEST UPDATE --
+UPDATE customer_contact_view
+SET PhoneNumber = '0000000000'
+WHERE CustomerID = 1;

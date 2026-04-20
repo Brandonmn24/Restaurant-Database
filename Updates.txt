@@ -1,0 +1,68 @@
+--UPDATES DATA IN OWNER TABLE
+UPDATE Owner SET Name = 'Alice Johnson-Smith' WHERE OwnerID = 1;
+UPDATE Owner SET PhoneNumber = '2222222222' WHERE OwnerID = 2;
+UPDATE Owner SET DateOfBirth = '1989-12-15' WHERE OwnerID = 3;
+UPDATE Owner SET Name = 'Eve Davis Brown', PhoneNumber = '3333333333' WHERE OwnerID = 5;
+
+
+--UPDATES DATA IN RESTURANT TABLE
+UPDATE Restaurant SET Name = 'The Elite Gourmet' WHERE RestaurantID = 1;
+UPDATE Restaurant SET RestaurantAddress = '999 New Address St' WHERE RestaurantID = 4;
+UPDATE Restaurant SET PhoneNumber = '9876543210', OwnerID = 7 WHERE RestaurantID = 6;
+UPDATE Restaurant SET Name = 'Morning Bliss', OwnerID = 8 WHERE RestaurantID = 9;
+
+
+--UPDATES SUPERVISOR
+UPDATE Supervisor SET Name = 'John W. Walters' WHERE SupervisorID = 1;
+UPDATE Supervisor SET PhoneNumber = '5678904321' WHERE SupervisorID = 3;
+UPDATE Supervisor SET DateOfBirth = '1986-05-15' WHERE SupervisorID = 5;
+UPDATE Supervisor SET Name = 'Emily R. Foster', PhoneNumber = '8765432109' WHERE SupervisorID = 10;
+
+
+--UPDATES EMPLOYEE
+UPDATE Employee SET Position = 'Senior Server' WHERE EmployeeID = 1;
+UPDATE Employee SET HoursWorked = 42.5 WHERE EmployeeID = 3;
+UPDATE Employee SET SupervisorID = 6 WHERE EmployeeID = 7;
+UPDATE Employee SET Name = 'Charlotte B. Brooks', Position = 'Lead Bartender' WHERE EmployeeID = 10;
+
+
+--UPDATES CUSTOMER
+UPDATE Customer SET Name = 'Thomas Mitchell' WHERE CustomerID = 1;
+UPDATE Customer SET PhoneNumber = '5556667777' WHERE CustomerID = 4;
+UPDATE Customer SET Name = 'Lucas Perry Jr.', PhoneNumber = '9998887776' WHERE CustomerID = 10;
+UPDATE Customer SET Name = 'Ben M. Murphy', PhoneNumber = '3332221111' WHERE CustomerID = 7;
+
+
+--UPDATES TABLEINFO
+UPDATE TableInfo SET SeatingCapacity = 5 WHERE TableID = 1;
+UPDATE TableInfo SET AvailabilityStatus = 'Occupied' WHERE TableID = 3;
+UPDATE TableInfo SET Location = 'Main Lounge', AvailabilityStatus = 'Reserved' WHERE TableID = 8;
+UPDATE TableInfo SET SeatingCapacity = 10, Location = 'Private Room' WHERE TableID = 6;
+
+
+--UPDATE RESERVATION
+UPDATE Reservation SET TimeSlot = '20:00:00' WHERE ReservationID = 1;
+UPDATE Reservation SET ReservationDate = '2025-06-15' WHERE ReservationID = 5;
+UPDATE Reservation SET CustomerID = 8, TableID = 2 WHERE ReservationID = 7;
+UPDATE Reservation SET TimeSlot = '19:30:00', ReservationDate = '2025-06-20' WHERE ReservationID = 10;
+
+
+--UPDATE ORDERS
+UPDATE Orders SET Payment = 'Completed' WHERE OrderID = 2;
+UPDATE Orders SET OrderDate = '2025-03-15' WHERE OrderID = 5;
+UPDATE Orders SET CustomerID = 3, Payment = 'Processing' WHERE OrderID = 7;
+UPDATE Orders SET OrderDate = '2025-03-18', Payment = 'Completed' WHERE OrderID = 9;
+
+
+--UPDATE SUPPLIER
+UPDATE Supplier SET SupplierName = 'Organic Fresh' WHERE SupplierID = 1;
+UPDATE Supplier SET ContactInfo = 'seafoodsupreme@example.com' WHERE SupplierID = 2;
+UPDATE Supplier SET Product = 'Artisanal Breads' WHERE SupplierID = 6;
+UPDATE Supplier SET SupplierName = 'World of Beverages', ContactInfo = 'worldbev@example.com' WHERE SupplierID = 8;
+
+
+--UPDATE INVENTORY
+UPDATE Inventory SET Quantity = 75 WHERE ItemID = 1;
+UPDATE Inventory SET ItemName = 'Organic Milk' WHERE ItemID = 3;
+UPDATE Inventory SET SupplierID = 4, Quantity = 120 WHERE ItemID = 5;
+UPDATE Inventory SET ItemName = 'Dark Chocolate Cake', Quantity = 15 WHERE ItemID = 9;

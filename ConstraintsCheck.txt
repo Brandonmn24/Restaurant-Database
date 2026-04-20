@@ -1,0 +1,93 @@
+INSERT INTO Owner (OwnerID, Name, PhoneNumber, DateOfBirth)
+VALUES
+(11, 'James Town', NULL, '1607-05-14');
+
+-- ERROR:  null value in column "phonenumber" of relation "owner" violates not-null constraint
+-- Failing row contains (11, James Town, null, 1607-05-14).
+
+-- The PhoneNumber attribute has a NOT NULL constraint. This means for each row in the table, the PhoneNumber column must be filled. Since the value for PhoneNumber was left as NULL, an error was thrown.
+
+
+INSERT INTO Owner (OwnerID, Name, PhoneNumber, DateOfBirth)
+VALUES
+(10, 'Michelle Bay', '1234567890', '2000-01-01');
+
+-- ERROR:  duplicate key value violates unique constraint "owner_pkey"
+-- Key (ownerid)=(10) already exists. 
+
+-- Primary keys can only have unique entries. Since an Owner with ID = 10 already existed, an error was thrown when another Owner with the same ID tried to be added.
+
+
+INSERT INTO Owner (OwnerID, Name, PhoneNumber, DateOfBirth)
+VALUES
+(12, 'Bob Jenkins', '0987654321', '2050-01-01');
+
+-- ERROR:  new row for relation "owner" violates check constraint "owner_dateofbirth_check"
+-- Failing row contains (12, Bob Jenkins, 0987654321, 2050-01-01). 
+
+-- The "owner_dateofbirth_check" constraint is meant to ensure that an owner's DOB cannot be in the future. Since someone born in 2050 can't exist yet, an error was thrown.
+
+
+INSERT INTO Restaurant (RestaurantID, Name, PhoneNumber, OwnerID, RestaurantAddress)
+VALUES
+(11, 'The Best Restaurant', '1231231234', 100, '900 Cool Dr');
+
+-- ERROR:  insert or update on table "restaurant" violates foreign key constraint "restaurant_ownerid_fkey"
+-- Key (ownerid)=(100) is not present in table "owner". 
+
+-- There is no owner with ID = 100. If a value inserted into the foreign key does not match with any values in Owner.OwnerID, then an error will occur.
+
+
+INSERT INTO Employee (EmployeeID, Name, PhoneNumber, DateOfBirth, Position, SupervisorID, HoursWorked)
+VALUES 
+(11, 'Tom Bumpkins', '1029384756', '2001-04-19', 'Sous Chef', 1, -1);
+
+-- ERROR:  new row for relation "employee" violates check constraint "employee_hoursworked_check"
+-- Failing row contains (11, Tom Bumpkins, 1029384756, 2001-04-19, Sous Chef, 1, -1). 
+
+-- The "employee_hoursworked_check" constraint makes sure HoursWorked >= 0. Since an employee with negative hours worked was attempted to be inserted, it created an error.
+
+
+INSERT INTO Customer (CustomerID, Name, PhoneNumber)
+VALUES (11, 'Johnny Appleseed', NULL);
+
+-- ERROR:  null value in column "phonenumber" of relation "customer" violates not-null constraint
+-- Failing row contains (11, Johnny Appleseed, null).
+
+-- The PhoneNumber column in Customer is NOT NULL. Since this value was NULL, the constraint was violated.
+
+
+INSERT INTO TableInfo (TableID, SeatingCapacity, Location, AvailabilityStatus)
+VALUES (11, 0, 'Corner', 'Available');
+
+-- ERROR:  new row for relation "tableinfo" violates check constraint "tableinfo_seatingcapacity_check"
+-- Failing row contains (11, 0, Corner, Available).
+
+-- The SeatingCapacity must be greater than 0. A value of 0 violated the CHECK constraint.
+
+
+INSERT INTO Reservation (ReservationID, CustomerID, ReservationDate, TimeSlot, TableID)
+VALUES (11, 1, '2022-01-01', '19:00:00', 2);
+
+-- ERROR:  new row for relation "reservation" violates check constraint "reservation_reservationdate_check"
+-- Failing row contains (11, 1, 2022-01-01, 19:00:00, 2).
+
+-- The ReservationDate must be in the present or future. This date is in the past and violates the CHECK constraint.
+
+
+INSERT INTO Restaurant (RestaurantID, Name, PhoneNumber, OwnerID, RestaurantAddress)
+VALUES (1, 'John Doe Diner', '9876543210', 1, '100 Duplicate Ave');
+
+-- ERROR:  duplicate key value violates unique constraint "restaurant_pkey"
+-- Key (restaurantid)=(1) already exists.
+
+-- Primary keys must be unique. Since a restaurant with RestaurantID = 1 already exists, this insertion failed due to a duplicate primary key value.
+
+
+INSERT INTO Supervisor (SupervisorID, Name, PhoneNumber, DateOfBirth)
+VALUES (11, 'Lebron James', '2223334444', '2070-01-01');
+
+-- ERROR:  new row for relation "supervisor" violates check constraint "supervisor_dateofbirth_check"
+-- Failing row contains (11, Lebron James, 2223334444, 2070-01-01).
+
+-- Supervisors cannot have a future date of birth. This violates the CHECK constraint on DateOfBirth.
